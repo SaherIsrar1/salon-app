@@ -1,0 +1,164 @@
+\chapter{Implementation}
+
+\section{Development Environment}
+\begin{table}[H]
+\centering
+\caption{Development environment and main packages.}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+Operating system & Windows 11 \\
+IDE & VS Code / Android Studio with the Flutter and Dart plugins \\
+Framework & Flutter (Dart 3) with the Material UI package \\
+Test device & A real Android phone connected by USB debugging (and an emulator) \\
+Backend & Supabase project (region ap-northeast-1) \\
+Main packages & supabase\_flutter, provider, go\_router, google\_fonts, intl, flutter\_svg, image\_picker,
+ url\_launcher, record, audioplayers, firebase\_core, firebase\_messaging \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Project size.} At the time of writing the application consists of about 106 Dart files
+(approximately 11\,300 lines), 16 database tables, 16 SQL migrations, one Edge Function and more than 40 screens.
+
+\section{Application Start-up and Providers}
+The app starts in \texttt{main.dart}: it initialises Supabase with the project URL and the \emph{publishable}
+key (never a service key), initialises Firebase for push, and runs the app. In \texttt{app.dart} a
+\texttt{MultiProvider} creates the view models. Most of them are \texttt{ChangeNotifierProxyProvider}s that
+depend on the authentication view model: when the signed-in user changes, each one reloads or clears its data
+through a \texttt{bindUser} method. They are created with \texttt{lazy: false} so data is ready as soon as
+someone signs in.
+
+\section{Authentication and Roles}
+Registration and sign-in use Supabase Auth with email and password; email confirmation is supported. The
+\texttt{AuthViewModel} listens to authentication changes, loads the user's profile and exposes the role
+(customer, owner or staff). \texttt{GoRouter}'s \texttt{redirect} uses this role (Section~4.3). A database
+trigger creates a profile for every new user with the role \texttt{customer}; a second trigger blocks any
+attempt by a normal user to change a role. The owner account is created privately in the Supabase dashboard,
+and staff are made staff only through the owner's \texttt{add\_staff} function.
+
+\section{Customer Module}
+\begin{itemize}
+  \item \textbf{Home:} greeting, chat and notification icons with badges, featured services and deals, the
+        Beauty and Wellness Corner with a daily tip, the gallery strip and salon information.
+  \item \textbf{Services and details:} active services with picture, price and duration.
+  \item \textbf{Booking:} the \texttt{BookingViewModel} keeps the selected services or deal, the date and the
+        time; slots come from \texttt{available\_slots}; the review screen shows the total and discount and calls
+        \texttt{create\_appointment}.
+  \item \textbf{Deals:} ``Book this deal'' calls \texttt{startFromOffer}, which selects exactly the deal's
+        services, then opens the date screen; the server validates the deal again.
+  \item \textbf{My appointments:} list, live status updates, cancel and reschedule requests, review.
+  \item \textbf{Profile and Help:} account details, help and contact screen, sign out with confirmation.
+\end{itemize}
+
+\section{Owner Module}
+The owner shell has five tabs. The dashboard shows pending requests and today's figures. Other screens manage
+appointments (approve, reject, complete, mark paid, assign staff), services (with picture upload), deals
+(templates, dates, linked services, discount), staff, staff leave, messages, wellness tips, gallery, holidays and
+blocked time, reports (totals, cash received and popular services), customers and salon settings.
+
+\section{Staff Module}
+Staff have three tabs: \emph{Today} (assigned appointments for today), \emph{Schedule} (a calendar of their own
+appointments) and \emph{Account} (statistics, My leave, Chat with the owner, notifications, call the salon). Staff
+open the details of an assigned booking and can mark a confirmed one as completed or no-show through
+\texttt{staff\_set\_status}, which refuses anything else.
+
+\subsection{Leave management}
+A staff member selects a date range and a reason; \texttt{request\_leave} validates the dates and inserts the
+request and a notification for the owner. The owner approves or rejects in \emph{More $>$ Staff leave}.
+\texttt{decide\_leave} then updates the status, unassigns the staff member's pending and confirmed appointments in
+the period, and notifies both sides. \texttt{assign\_staff} also refuses to assign a person who is on approved
+leave that day.
+
+\section{Chat, Voice Notes and Badges}
+The \texttt{ChatViewModel} loads the messages of one conversation in ascending order (oldest first) and
+subscribes to Realtime changes. The list is built with \texttt{reverse: true} so the newest message sits just
+above the input box, like common messaging apps.
+
+\begin{lstlisting}[language=Dart,caption={Sending a text message (simplified).}]
+Future<String?> send(String text) async {
+  final clean = text.trim();
+  if (clean.isEmpty) return null;
+  if (_openCustomerId == null || _userId == null) return 'The chat is not ready yet.';
+  try {
+    await supabase.from('messages').insert({
+      'customer_id': _openCustomerId,
+      'sender_id': _userId,
+      'sender_role': _isOwner ? 'owner' : 'customer',
+      'body': clean,
+    });
+    await _loadMessages();
+    return null;
+  } catch (e) {
+    return friendlyError(e);   // never fail silently
+  }
+}
+\end{lstlisting}
+
+\paragraph{Voice notes.} The \texttt{record} package records AAC audio (maximum 120 seconds); the file is read
+as bytes, uploaded to the private \texttt{chat-audio} bucket and a message row with \texttt{audio\_path} and
+\texttt{audio\_seconds} is inserted. Playback uses the \texttt{audioplayers} package and a one-hour signed URL.
+
+\paragraph{Delete, unread badges.} Long-pressing one's own message asks for confirmation and deletes it
+(allowed by a policy that checks the sender). Unread counts come from the inbox function for the owner and from
+a count of unread owner messages for customers and staff; a small badge on the chat icon shows the number and
+updates live.
+
+\section{Push Notifications}
+The \texttt{PushService} initialises Firebase, requests the notification permission and registers the token with
+\texttt{register\_device\_token} after each sign-in; the token is removed on sign-out. On the server a trigger
+calls the Edge Function for every new notification row.
+
+\begin{lstlisting}[language=SQL,caption={Trigger that hands a new notification to the push function (simplified).}]
+create function public.push_new_notification() returns trigger
+language plpgsql security definer as $$
+begin
+  perform net.http_post(
+    url := 'https://<project>.supabase.co/functions/v1/send-push',
+    headers := '{"Content-Type":"application/json"}'::jsonb,
+    body := jsonb_build_object('id', new.id));
+  return new;
+exception when others then
+  return new;   -- a failed push must never block a booking or message
+end; $$;
+\end{lstlisting}
+
+The function claims the row by setting \texttt{pushed\_at} only if it is empty, so each notification is sent once,
+then signs a short-lived Google token from a service-account secret and sends the message to every token of the
+user. The secret is stored as an Edge Function secret and is never in the app.
+
+\section{Server-Side Booking Logic}
+The function \texttt{create\_appointment} is the only way to create a booking. In outline it: verifies that the
+caller is a signed-in customer; loads the chosen services from the \texttt{services} table; if a deal id is given,
+checks that the deal is live and that the services equal the deal's services exactly, then uses the deal price;
+checks the date and slot using the same rules as \texttt{available\_slots}; enforces the limit of five pending
+requests; inserts the appointment and the service snapshot; and notifies the owner. Because the price is computed
+here, a customer cannot change it by editing the app.
+
+\section{Problems Met and How They Were Solved}
+\begin{table}[H]
+\centering
+\caption{Selected problems during development.}
+\small
+\begin{tabularx}{\textwidth}{@{}L{4.2cm} X@{}}
+\toprule
+\textbf{Problem} & \textbf{Cause and solution} \\ \midrule
+Chat and service lists were in reverse order & The Supabase \texttt{order()} call sorts descending by default. All oldest-first queries now pass \texttt{ascending: true}. \\
+Sent chat message disappeared & A lazily created view model cleared the open chat when the user binding ran. Fixed by closing a chat only when the account really changes, and by returning an error when the chat is not ready. \\
+Photo upload: ``row violates row-level security'' & Storage upsert also needs a SELECT policy. Added an owner SELECT policy and used unique file names instead of upsert. \\
+New role had no table access & A new Supabase project does not grant table privileges automatically; explicit grants were added in a migration. \\
+Photos looked cropped & Preview widget replaced by a contain-fit preview. \\
+Android build failures (memory, cache on another drive) & Reduced Gradle and Kotlin heap, disabled Kotlin incremental caches, cleaned stale daemons and moved caches to a drive with space. \\
+Deal could not be booked after the owner hid a service & Correct behaviour: the server refuses and the app shows a clear message. \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Screens}
+\begin{figure}[H]
+\centering
+\shotbox{Login}\hspace{0.3cm}\shotbox{Services}\hspace{0.3cm}\shotbox{Deals}\hspace{0.3cm}\shotbox{Booking summary}
+\caption{Customer screens (insert screenshots).}
+\end{figure}
+\begin{figure}[H]
+\centering
+\shotbox{Chat with voice note}\hspace{0.3cm}\shotbox{Owner requests}\hspace{0.3cm}\shotbox{Staff leave}\hspace{0.3cm}\shotbox{Help \& contact}
+\caption{Chat, owner, staff and help screens (insert screenshots).}
+\end{figure}

@@ -1,0 +1,168 @@
+\chapter{Introduction}
+
+\section{Background}
+Moments Salon is a beauty salon brand with several branches; its public website presents the services, the
+brand identity (a deep magenta colour palette and a clean modern look) and the contact details of each branch
+\cite{momentswebsite}. This project concerns the \textbf{Pir Mahal branch}. Like most salons in small and
+medium-sized cities, the branch handles its daily work through phone calls, walk-in visits and messaging
+applications. A customer who wants an appointment has to call or message, wait for an answer, and then trust
+that the receptionist wrote the booking down correctly.
+
+Smartphones are now common, and customers expect to see prices, available times and current offers without
+asking. At the same time, salon owners need an organised way to approve bookings, assign work to staff, handle
+staff leave, announce deals and answer customers. A purpose-built mobile application can meet both needs.
+
+\section{Problem Statement}
+The current manual process at the branch has the following problems:
+\begin{itemize}
+  \item \textbf{Booking errors:} appointments are noted by hand, so double bookings, forgotten bookings and
+        wrong times occur.
+  \item \textbf{Hidden information:} service prices, durations and special deals are not easy for customers to
+        see, so they must ask every time.
+  \item \textbf{Slow communication:} questions and changes arrive on personal phones and chat apps, mixed with
+        private messages, and are easy to miss.
+  \item \textbf{No schedule for staff:} staff do not have a clear list of their own appointments, and leave is
+        arranged verbally.
+  \item \textbf{No records or reports:} the owner cannot easily see how many bookings, how much revenue or how
+        many returning customers the branch has.
+  \item \textbf{Weak promotion:} deals and wellness advice are shared through ad-hoc posts, not in one place.
+\end{itemize}
+
+\section{Objectives}
+The main objective is to design and build a secure, easy-to-use Android application for the Pir Mahal branch
+that replaces the manual booking process. The specific objectives are:
+\begin{enumerate}
+  \item To let customers register, browse services and deals, and request, reschedule or cancel appointments.
+  \item To give the owner a dashboard to approve or reject bookings, manage services, deals, staff, gallery,
+        holidays and salon settings, and to view reports.
+  \item To give staff a panel that shows only their assigned appointments, lets them record the outcome, apply
+        for leave and talk to the owner.
+  \item To provide real-time chat (text and voice notes) between customer and salon and between staff and owner.
+  \item To send push notifications for important events such as a new request or a confirmed booking.
+  \item To enforce prices, availability and permissions on the server so the system stays correct and secure.
+  \item To follow the brand identity of Moments Salon and a clean, accessible interface.
+\end{enumerate}
+
+\section{Scope}
+\subsection{In scope}
+\begin{itemize}
+  \item An Android application for the \textbf{Pir Mahal branch} only, with three roles: customer, owner and
+        staff.
+  \item Appointment booking with services, deals, time slots, approval, rescheduling and cancellation.
+  \item Chat with voice notes, in-app notifications and push notifications.
+  \item Service, deal, gallery and wellness-tip management; holidays and blocked time; staff management and
+        staff leave; reviews; and basic reports.
+  \item A cloud backend (database, authentication, storage and real-time updates).
+\end{itemize}
+\subsection{Out of scope}
+\begin{itemize}
+  \item Other branches of Moments Salon (the design allows adding them later).
+  \item Online payment: payment is made in cash at the salon and the owner marks a booking as paid.
+  \item iOS and web versions, and automatic payroll or inventory management.
+\end{itemize}
+
+\section{Proposed Solution}
+The proposed system is a single Flutter application whose screens depend on who signs in. A cloud backend stores
+the data and applies the rules. Figure~\ref{fig:overview} shows the idea at a high level.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.2cm and 1.6cm,
+  box/.style={draw=momentsmagenta,fill=momentspale,rounded corners,align=center,minimum width=2.8cm,minimum height=1cm},
+  arr/.style={-{Latex[length=2mm]},thick}]
+  \node[box] (cust) {Customer\\app screens};
+  \node[box,right=of cust] (own) {Owner\\app screens};
+  \node[box,right=of own] (stf) {Staff\\app screens};
+  \node[box,below=1.6cm of own,minimum width=5cm] (app) {Flutter application (Android)};
+  \node[box,below=1.6cm of app,minimum width=5cm] (sb) {Supabase: Auth, PostgreSQL,\\Storage, Realtime};
+  \node[box,right=1.2cm of sb] (fcm) {Firebase Cloud\\Messaging};
+  \draw[arr] (cust) -- (app);
+  \draw[arr] (own) -- (app);
+  \draw[arr] (stf) -- (app);
+  \draw[arr,<->] (app) -- (sb);
+  \draw[arr] (sb) -- (fcm);
+\end{tikzpicture}
+\caption{High-level view of the proposed system.}
+\label{fig:overview}
+\end{figure}
+
+\section{Significance of the Project}
+\begin{itemize}
+  \item \textbf{For customers:} booking at any time, clear prices and deals, fewer phone calls and a record of
+        every appointment.
+  \item \textbf{For the owner:} fewer mistakes, a single place for bookings, staff and messages, and data for
+        decisions.
+  \item \textbf{For staff:} a clear daily schedule and a proper way to ask for leave.
+  \item \textbf{Academically:} a practical example of cross-platform development, BaaS integration, secure
+        database design and real-time features.
+\end{itemize}
+
+\section{Methodology}
+An iterative, Agile-style process was followed \cite{agile2001,sommerville2016}. The work was split into short
+cycles; after each cycle the application was run on a real phone, problems were noted and the next cycle fixed
+them. The steps were:
+\begin{enumerate}
+  \item \textbf{Requirements:} collected from the salon requirements document and the university proposal, and
+        from the public website.
+  \item \textbf{Design:} the user interface was designed first in Figma (28 screens, a brand kit and a locked
+        logo), approved, and then built in Flutter.
+  \item \textbf{Database first:} tables, security rules and checked functions were created in Supabase before
+        the screens that use them.
+  \item \textbf{Implementation:} feature by feature, using a feature-based folder structure and a simple MVVM
+        pattern \cite{fowlerpm}.
+  \item \textbf{Testing:} automated tests, database scenario checks and testing on a real Android phone.
+\end{enumerate}
+
+\subsection{Tools and technologies}
+\begin{table}[H]
+\centering
+\caption{Main tools and technologies.}
+\begin{tabular}{@{}l l@{}}
+\toprule
+\textbf{Purpose} & \textbf{Tool} \\ \midrule
+Mobile application & Flutter and Dart \cite{flutterdocs,dartdocs} \\
+State management & Provider \cite{providerpkg} \\
+Navigation & GoRouter \cite{gorouterpkg} \\
+Backend and database & Supabase (PostgreSQL, Auth, Storage, Realtime) \cite{supabasedocs} \\
+Push notifications & Firebase Cloud Messaging \cite{fcmdocs} \\
+UI design & Figma \\
+Editors and testing & VS Code / Android Studio, real Android phone \\
+Report & \LaTeX \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\section{Project Plan}
+\iffinalreport
+Table~\ref{tab:plan} shows the planned and completed work in both semesters.
+\else
+Table~\ref{tab:plan} shows the plan for both semesters. The 7th semester covers requirements and the report
+chapters; the 8th semester covers design, development, testing and the final report.
+\fi
+
+\begin{table}[H]
+\centering
+\caption{Project plan.}
+\label{tab:plan}
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+\textbf{Phase} & \textbf{Activities} & \textbf{Semester} \\ \midrule
+1 & Problem study, requirements gathering, proposal & 7th \\
+2 & Literature review, technology selection, report Chapters 1--2 & 7th \\
+3 & UI design in Figma, brand kit, logo & \iffinalreport 7th--8th\else 7th/8th\fi \\
+4 & Database design, security rules, backend setup & 8th \\
+5 & Customer, owner and staff modules, chat, notifications & 8th \\
+6 & Testing on a real device, bug fixing & 8th \\
+7 & Final report and demonstration & 8th \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Organisation of the Report}
+\iffinalreport
+Chapter~2 reviews related systems and technologies. Chapter~3 states the requirements. Chapter~4 describes the
+architecture, database and interface design. Chapter~5 explains the implementation. Chapter~6 presents the
+testing, and Chapter~7 concludes the report and suggests future work. The appendices contain the database
+details, the user manual and the screen list.
+\else
+Chapter~2 reviews related systems and the technologies chosen. The remaining chapters (requirements, design,
+implementation, testing and conclusion) will be presented in the final report of the 8th semester.
+\fi

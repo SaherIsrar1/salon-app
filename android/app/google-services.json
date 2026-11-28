@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "252888724648",
+    "project_id": "salon-app-7bc6e",
+    "storage_bucket": "salon-app-7bc6e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:252888724648:android:4f9b2888940f74281cfe9d",
+        "android_client_info": {
+          "package_name": "com.example.moments_salon"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBA9J6fkfB_V6xmZV_-k-Ez3Ip8jr-1QKM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

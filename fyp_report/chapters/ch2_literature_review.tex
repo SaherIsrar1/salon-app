@@ -1,0 +1,119 @@
+\chapter{Literature Review}
+
+This chapter looks at how appointment systems for salons work, which technologies can be used to build a mobile
+application, how existing systems compare, and what gap this project fills.
+
+\section{Appointment Management in Salons}
+Appointment-based businesses such as salons, clinics and spas depend on managing a limited resource: the time of
+staff. A good system must show free times, avoid overlaps, remember customer details, remind people and handle
+changes \cite{sommerville2016}. Typical problems of manual systems are missed or double bookings, no history, and
+no data for decisions. Computerised appointment systems solve these by keeping one shared, up-to-date schedule.
+
+For a salon, one booking can include several services (for example a haircut and a facial) of different lengths,
+so the total duration and price are calculated from the chosen services, and the time slot must fit the whole
+duration. Opening hours, holidays and staff availability also limit the slots.
+
+\section{Mobile Application Development Approaches}
+There are three common ways to build a mobile application \cite{pressman2014}:
+\begin{itemize}
+  \item \textbf{Native:} separate code for Android (Kotlin/Java) and iOS (Swift). Best performance, but two
+        code bases.
+  \item \textbf{Hybrid / web-based:} a web page inside an app shell. Simple, but weaker user experience.
+  \item \textbf{Cross-platform with a rendering engine:} one code base that draws its own interface. Flutter
+        belongs here.
+\end{itemize}
+
+\subsection{Flutter and Dart}
+Flutter is Google's open-source toolkit for building natively compiled applications from one code base
+\cite{flutterdocs}. Applications are written in Dart, a typed language with asynchronous programming support
+\cite{dartdocs}. Everything on screen is a \emph{widget}, and the framework redraws widgets when their state
+changes. Flutter was chosen for this project because it gives a smooth, consistent interface, fast development
+with hot reload, a large package ecosystem, and a path to iOS later without rewriting.
+
+\section{Backend-as-a-Service}
+Building and hosting a custom server needs time and security expertise. A \emph{Backend as a Service} (BaaS)
+provides authentication, a database, file storage and real-time updates as a managed service.
+
+\subsection{Supabase and PostgreSQL}
+Supabase is an open-source BaaS built on PostgreSQL \cite{supabasedocs}. It offers email/password
+authentication, an automatically generated API for tables, file storage, real-time change notifications and Edge
+Functions. Because it uses a standard relational database, data can be modelled with tables, foreign keys and
+constraints, which suits bookings, services and staff. PostgreSQL's \emph{Row Level Security} (RLS) lets the
+database decide which rows each signed-in user may read or write \cite{postgresrls}. This project relies on RLS
+so that a customer can only see their own bookings and messages, while the owner can see everything.
+
+\subsection{Firebase Cloud Messaging}
+Firebase Cloud Messaging (FCM) is a free service for delivering push notifications to phones, even when the app
+is closed \cite{fcmdocs}. The project uses FCM only for notifications and keeps data in Supabase, so each service
+is used for what it does best.
+
+\section{Software Architecture and State Management}
+A well-structured application separates the screen from the data logic. The \emph{Model--View--ViewModel} (MVVM)
+pattern, derived from the Presentation Model \cite{fowlerpm}, puts the data in models, the display in views
+(widgets) and the logic that connects them in view models, which notify the views when data changes. This
+supports the \emph{separation of concerns} principle \cite{gamma1994} and makes the code easier to test. In
+Flutter, the \texttt{provider} package offers a simple way to expose view models to widgets \cite{providerpkg},
+and \texttt{go\_router} provides declarative navigation with redirect rules, which is used to send each role to
+its own screens \cite{gorouterpkg}.
+
+\section{Security Considerations}
+Mobile applications face risks such as insecure data storage, weak authentication and broken access control
+\cite{owaspmobile}. For this project the most important rules are: never place secret keys in the app, check
+permissions on the server and not only on the screen, and keep private files (such as voice notes) in private
+storage. These principles led to the design decision that all writes to bookings go through checked database
+functions, and that the security rules are written once in the database.
+
+\section{User Interface Principles}
+The interface follows Material Design guidance \cite{m3} and the usability heuristics of Nielsen
+\cite{nngheuristics}: visible system status (for example badges for unread messages), user control and
+freedom (confirmation before signing out, undo-like cancel options), consistency (one button style and one
+colour palette) and error prevention (for example a confirmation before deleting a message).
+
+\section{Related Systems}
+Several commercial platforms provide salon booking, for example Fresha \cite{fresha}, Booksy \cite{booksy} and
+Vagaro \cite{vagaro}. They are general-purpose products for many kinds of businesses and countries. They are
+powerful, but they have typical limits for a single local branch:
+\begin{itemize}
+  \item they carry the brand of the platform, not of the salon;
+  \item they may charge subscription or commission fees, and need online payment set-up;
+  \item their features are general, so local needs (for example cash payment, a branch-specific deal workflow,
+        or the way a branch approves requests) are harder to match;
+  \item the salon does not own or control the data and the rules.
+\end{itemize}
+Many local salons therefore still use the phone or WhatsApp. Table~\ref{tab:compare} compares these approaches
+with the proposed system (the general-purpose platforms column reflects typical features of such products, not a
+detailed audit of any single product).
+
+\begin{table}[H]
+\centering
+\caption{Comparison of approaches (\checkmark{} = supported, -- = not supported or manual).}
+\label{tab:compare}
+\small
+\begin{tabularx}{\textwidth}{@{}X c c c@{}}
+\toprule
+\textbf{Feature} & \textbf{Phone / chat} & \textbf{General platforms} & \textbf{Moments Salon app} \\ \midrule
+Self-service booking & -- & \checkmark & \checkmark \\
+Salon's own brand and design & -- & -- & \checkmark \\
+Owner approves each request & manual & varies & \checkmark \\
+Deals with dates and pictures & manual posts & varies & \checkmark \\
+Chat and voice notes with the salon & \checkmark & varies & \checkmark \\
+Staff panel with own schedule & -- & \checkmark & \checkmark \\
+Staff leave requests & -- & varies & \checkmark \\
+Beauty and wellness tips & -- & -- & \checkmark \\
+Cash payment recorded by owner & manual & varies & \checkmark \\
+Owner controls data and rules & manual & -- & \checkmark \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Gap Analysis}
+The review shows that appointment systems and the technologies to build them are mature, but a small branch
+needs a solution that is (1) branded as the salon, (2) simple to operate for a non-technical owner, (3) low in
+running cost, and (4) covers customers, owner and staff in one product, including communication and staff leave.
+This project fills that gap by combining Flutter, Supabase and Firebase into a single application designed for the
+Pir Mahal branch.
+
+\section{Summary}
+This chapter reviewed appointment management, mobile development approaches, BaaS platforms, architecture
+patterns, security and usability principles, and existing systems. It justified the choice of Flutter, Supabase
+with PostgreSQL Row Level Security, Firebase Cloud Messaging, Provider and GoRouter. The next chapter turns the
+problem and the review into concrete requirements.

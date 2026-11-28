@@ -1,0 +1,84 @@
+{
+  "name": "Moments Salon",
+  "tagline": "Moments Signature Beauty Salon",
+  "source": "https://momentssalon.net/ (computed styles read from the live site on 2026-11-28)",
+  "colors": {
+    "brand": {
+      "magenta": { "hex": "#A5196F", "use": "Primary brand color: top bar, active nav link, buttons, social icons" },
+      "magentaDark": { "hex": "#87145B", "use": "Pressed/hover state (derived, not on the site)" },
+      "magentaTint10": { "hex": "#F6E8F1", "use": "Soft backgrounds, selected tiles (derived)" },
+      "magentaTint05": { "hex": "#FBF4F8", "use": "Alternate section backgrounds (derived)" }
+    },
+    "neutral": {
+      "white": { "hex": "#FFFFFF", "use": "Main background, text on magenta" },
+      "heading": { "hex": "#343434", "use": "Headings (site)" },
+      "body": { "hex": "#484848", "use": "Body text, nav links (site)" },
+      "mutedText": { "hex": "#747474", "use": "Secondary text (site)" },
+      "grey999": { "hex": "#999999", "use": "Placeholder, captions (site)" },
+      "border": { "hex": "#DDDDDD", "use": "Borders and dividers (site)" },
+      "borderSoft": { "hex": "#EEEEEE", "use": "Light dividers (site)" },
+      "surface": { "hex": "#F8F8F8", "use": "Section background (site)" },
+      "overlay": { "hex": "#222222", "opacity": 0.6, "use": "Dark overlay on photos (site)" }
+    },
+    "logo": {
+      "mTop": { "hex": "#D02F7D", "use": "Logo M gradient, top" },
+      "mBottom": { "hex": "#BA3776", "use": "Logo M gradient, bottom" },
+      "ring": { "hex": "#AB3C70", "use": "Logo inner ring and bottom ring text" },
+      "rim": { "hex": "#A93E74", "use": "Logo outer rim" },
+      "ringText": { "hex": "#5A5A5D", "use": "Logo top ring text" },
+      "discCenter": { "hex": "#FEF5F8", "use": "Logo pink disc, center" },
+      "discEdge": { "hex": "#F8E1EA", "use": "Logo pink disc, edge" }
+    },
+    "status": {
+      "success": { "hex": "#66856F", "use": "Confirmed / completed (from the project proposal)" },
+      "warning": { "hex": "#B78343", "use": "Pending (from the project proposal)" },
+      "danger": { "hex": "#B65A62", "use": "Rejected / cancelled (from the project proposal)" }
+    }
+  },
+  "typography": {
+    "family": "Arimo",
+    "googleFont": "https://fonts.google.com/specimen/Arimo",
+    "weights": { "light": 300, "regular": 400, "bold": 700 },
+    "styles": {
+      "navLink": { "size": 15, "weight": 700, "letterSpacing": 1.5, "case": "uppercase" },
+      "h1": { "size": 36, "weight": 400, "letterSpacing": 1 },
+      "sectionTitle": { "size": 32, "weight": 400 },
+      "subtitle": { "size": 22, "weight": 400 },
+      "cardTitle": { "size": 16, "weight": 700 },
+      "body": { "size": 14, "weight": 400 },
+      "button": { "size": 13, "weight": 400, "letterSpacing": 1.3, "case": "uppercase" }
+    }
+  },
+  "shape": {
+    "cta": "Pill-shaped buttons (fully rounded)",
+    "social": "Circular icon buttons",
+    "photos": "Square-cornered image tiles with pill labels"
+  },
+  "contact": {
+    "appBranch": "Pir Mahal",
+    "note": "This app is for the Pir Mahal branch only. The website lists Faisalabad | Pir Mahal | Toba Tek Singh but gives contact details only for the Faisalabad branch, so Pir Mahal details must be confirmed by the owner.",
+    "pirMahal": {
+      "address": "TO BE CONFIRMED BY THE OWNER",
+      "phone": "TO BE CONFIRMED BY THE OWNER",
+      "hours": "TO BE CONFIRMED BY THE OWNER (site shows 10:00 AM - 8:00 PM for Faisalabad)"
+    },
+    "shared": {
+      "email": "moments.salon2021@gmail.com",
+      "social": ["Facebook", "Instagram", "TikTok"]
+    },
+    "otherBranches": {
+      "Faisalabad": {
+        "address": "17-A, People's Colony #1, D Ground, opposite Radio Station, Faisalabad, Pakistan",
+        "phone": "+92-333-4612111",
+        "hours": "10:00 AM - 8:00 PM",
+        "usedInThisApp": false
+      },
+      "Toba Tek Singh": { "usedInThisApp": false }
+    }
+  },
+  "logo": {
+    "file": "../logo/moments-logo.svg",
+    "note": "Vector recreation traced from the website logo (cropped-moments-2.png, 512x512). Artwork must not be altered; only scaled.",
+    "ringText": ["makeup . hair . skincare . etc.", "moments signature beauty salon"]
+  }
+}

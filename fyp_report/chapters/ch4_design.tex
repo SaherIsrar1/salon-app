@@ -1,0 +1,251 @@
+\chapter{System Design}
+
+\section{Architecture Overview}
+The system has three parts (Figure~\ref{fig:arch}): the Flutter client application, the Supabase backend and
+Firebase Cloud Messaging. The application never talks to the database files directly; it uses Supabase's secured
+API with the signed-in user's token, so the database can decide, row by row, what each person may do.
+
+\begin{figure}[H]
+\centering
+\adjustbox{max width=\linewidth}{\begin{tikzpicture}[node distance=1cm and 1.2cm,
+  box/.style={draw=momentsmagenta,fill=momentspale,rounded corners,align=center,minimum width=3cm,minimum height=0.9cm,font=\small},
+  big/.style={draw=gray,dashed,rounded corners,inner sep=8pt},
+  arr/.style={-{Latex[length=2mm]},thick}]
+  \node[box] (v) {Views\\(screens, widgets)};
+  \node[box,below=of v] (vm) {ViewModels\\(Provider)};
+  \node[box,below=of vm] (rep) {Models and\\Supabase client};
+  \node[big,fit=(v)(vm)(rep),label={[font=\small]above:Flutter application}] {};
+
+  \node[box,right=3.4cm of vm] (auth) {Auth};
+  \node[box,above=0.5cm of auth] (db) {PostgreSQL\\tables + RLS + functions};
+  \node[box,below=0.5cm of auth] (st) {Storage\\(public and private buckets)};
+  \node[box,below=0.5cm of st] (rt) {Realtime};
+  \node[big,fit=(db)(auth)(st)(rt),label={[font=\small]above:Supabase}] (sbx) {};
+
+  \node[box,right=2.4cm of sbx] (edge) {Edge Function\\send-push};
+  \node[box,below=0.8cm of edge] (fcm) {Firebase Cloud\\Messaging};
+
+  \draw[arr] (v) -- (vm);
+  \draw[arr,<->] (vm) -- (rep);
+  \draw[arr,<->] (rep) -- ++(2.1,0) |- (auth);
+  \draw[arr] (sbx) -- (edge);
+  \draw[arr] (edge) -- (fcm);
+  \draw[arr,dashed] (fcm.south) -- ++(0,-0.6) -| (rep.south);
+\end{tikzpicture}}
+\caption{System architecture.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Why this architecture}
+\begin{itemize}
+  \item \textbf{Thin client, smart database:} rules that must never be broken (price, availability, who can see
+        what) live in the database, so a modified or buggy app cannot violate them.
+  \item \textbf{Real-time by default:} Supabase Realtime pushes changes to messages, notifications, bookings and
+        leave requests, so screens update without a refresh.
+  \item \textbf{Low cost:} managed free tiers are enough for one branch.
+\end{itemize}
+
+\section{Application Structure (Feature-Based MVVM)}
+The code is organised by feature, not by file type, so everything about one feature is in one folder. Inside a
+feature, the \textbf{model} describes the data, the \textbf{view model} holds the state and talks to Supabase,
+and the \textbf{screen} only draws the interface and calls the view model.
+
+\begin{lstlisting}[caption={Simplified folder structure (lib/).}]
+lib/
+  main.dart, app.dart            # start-up, providers
+  core/
+    config/   router/   theme/   # Supabase config, GoRouter, brand colours and fonts
+    widgets/  utils/   services/ # shared widgets, helpers, push service
+  features/
+    auth/  home/  services/  deals/  booking/  appointments/
+    chat/  notifications/  reviews/  wellness/  gallery/
+    salon_settings/  blocked_time/  profile/  help/
+    owner/  staff/  leave/  customer/
+      models/  viewmodels/  screens/  widgets/
+\end{lstlisting}
+
+\begin{figure}[H]
+\centering
+\adjustbox{max width=\linewidth}{\begin{tikzpicture}[node distance=0.8cm,
+  box/.style={draw=momentsmagenta,fill=momentspale,rounded corners,align=center,minimum width=2.6cm,minimum height=0.8cm,font=\small},
+  arr/.style={-{Latex[length=2mm]},thick}]
+  \node[box] (view) {View\\(Screen)};
+  \node[box,right=of view] (vm) {ViewModel\\(ChangeNotifier)};
+  \node[box,right=of vm] (model) {Model\\+ Supabase};
+  \draw[arr] (view) -- node[above,font=\scriptsize]{user action} (vm);
+  \draw[arr] (vm) -- node[above,font=\scriptsize]{query / RPC} (model);
+  \draw[arr] (model.south) -- ++(0,-0.7) -| node[below,pos=0.25,font=\scriptsize]{data} (vm.south);
+  \draw[arr] (vm.north) -- ++(0,0.7) -| node[above,pos=0.25,font=\scriptsize]{notifyListeners} (view.north);
+\end{tikzpicture}}
+\caption{MVVM flow used in each feature.}
+\end{figure}
+
+\section{Navigation Design}
+GoRouter defines all screens and one \texttt{redirect} function that acts as a gatekeeper: a visitor is sent to
+the sign-in screen; a signed-in user on a public screen is sent to the home of their role; and a user who tries
+to open another role's area (paths beginning with \texttt{/owner} or \texttt{/staff}) is sent back to their own
+home. Each role has a bottom navigation bar built with a stateful shell so every tab keeps its position:
+customer (Home, Services, Deals, Bookings, Profile), owner (Dashboard, Bookings, Services, Offers, More) and
+staff (Today, Schedule, Account). Detail screens (booking steps, chat, leave) open on top of the tabs.
+
+\section{Database Design}
+\subsection{Entity--relationship diagram}
+Figure~\ref{fig:er} shows the main entities. Every table has Row Level Security enabled (16 tables in total).
+
+\begin{figure}[H]
+\centering
+\adjustbox{max width=\linewidth}{\begin{tikzpicture}[node distance=1.3cm and 1.6cm,
+  ent/.style={draw=momentsmagenta,fill=momentspale,rectangle,minimum width=2.7cm,minimum height=0.8cm,font=\small\bfseries},
+  rel/.style={thick,gray}]
+  \node[ent] (prof) {profiles};
+  \node[ent,right=of prof] (appt) {appointments};
+  \node[ent,right=of appt] (svc) {services};
+  \node[ent,below=of prof] (msg) {messages};
+  \node[ent,below=of appt] (as) {appointment\_services};
+  \node[ent,below=of svc] (off) {offers};
+  \node[ent,above=of prof] (stf) {staff\_members};
+  \node[ent,above=of appt] (hist) {status\_history};
+  \node[ent,above=of svc] (rev) {reviews};
+  \node[ent,left=of stf] (leave) {leave\_requests};
+  \node[ent,left=of prof] (notif) {notifications};
+  \node[ent,left=of msg] (dev) {device\_tokens};
+
+  \draw[rel] (prof) -- node[above,font=\scriptsize]{books} (appt);
+  \draw[rel] (appt) -- node[right,font=\scriptsize]{has} (as);
+  \draw[rel] (as) -- node[above,font=\scriptsize]{of} (svc);
+  \draw[rel] (off) -- node[right,font=\scriptsize]{links} (svc);
+  \draw[rel] (stf) -- node[left,font=\scriptsize]{is} (prof);
+  \draw[rel] (stf) -- node[above,font=\scriptsize]{assigned} (appt);
+  \draw[rel] (hist) -- (appt);
+  \draw[rel] (rev) -- (appt);
+  \draw[rel] (leave) -- (stf);
+  \draw[rel] (notif) -- (prof);
+  \draw[rel] (msg) -- (prof);
+  \draw[rel] (dev) -- (msg);
+\end{tikzpicture}}
+\caption{Main entities and relationships (simplified; the remaining tables are listed in Table~\ref{tab:tables}).}
+\label{fig:er}
+\end{figure}
+
+\subsection{Data dictionary (summary)}
+\begin{table}[H]
+\centering
+\caption{Database tables.}
+\label{tab:tables}
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Table} & \textbf{Purpose and key fields} \\ \midrule
+profiles & One row per signed-up user: name, phone, email, role (customer, owner or staff). \\
+salon\_settings & One row: name, branch, description, address, phone, WhatsApp, email, opening and closing time, closed weekdays, cancel and reschedule hours. \\
+services & Name, description, price, duration, picture path, active flag, sort order. \\
+offers & Deal title, description, picture, start and end date, discount, linked service ids, status. \\
+appointments & Customer, date, start time, status, totals, snapshot of deal and discount, staff, paid flag, requested new date/time. \\
+appointment\_services & Snapshot of each booked service (name, price, minutes). \\
+appointment\_status\_history & Who changed the status, when, and a note. \\
+blocked\_slots & Holidays and blocked time ranges. \\
+staff\_members & Link to the staff user's profile, name, email, specialty, active flag. \\
+leave\_requests & Staff, start and end date, reason, status, owner note. \\
+messages & Chat: conversation id, sender, role, text, optional audio path and length, read time. \\
+notifications & Per-user notification: type, title, body, read flag, pushed time. \\
+device\_tokens & Firebase token of each phone and its owner (for push). \\
+reviews & Rating and comment of a completed appointment. \\
+wellness\_tips & Category, title, text, active flag. \\
+gallery\_images & Picture path, caption, order. \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Important design decisions}
+\begin{itemize}
+  \item \textbf{Chat key:} a conversation is identified by the non-owner's user id. A customer's conversation is
+        therefore with the owner, and a staff member's conversation is also with the owner, so the same table and
+        screens serve both.
+  \item \textbf{Snapshots:} appointment services store name, price and minutes at booking time.
+  \item \textbf{Deals linked to services:} an offer stores the ids of its services, so booking a deal fills the
+        booking exactly and the server can validate it.
+  \item \textbf{Migrations:} 16 numbered SQL migrations create and evolve the schema, so the database can be
+        rebuilt from scratch.
+\end{itemize}
+
+\section{Security Design}
+\subsection{Roles and Row Level Security}
+A database trigger gives every new user the role \texttt{customer}; a user cannot change their own role. Only
+controlled functions can create staff. Policies then restrict each table, for example:
+\begin{lstlisting}[language=SQL,caption={Example policies (simplified).}]
+-- A person sees a conversation only if it is theirs, or they are the owner.
+create policy "messages: own conversation or owner read" on public.messages
+  for select to authenticated
+  using (customer_id = auth.uid() or public.is_owner());
+
+-- A person can delete only messages they sent.
+create policy "messages: delete your own" on public.messages
+  for delete to authenticated using (sender_id = auth.uid());
+\end{lstlisting}
+
+\subsection{Checked functions (RPC)}
+Actions that need business rules are not simple inserts. The app calls named functions that run with elevated
+rights but first verify who is calling and validate every input (Table~\ref{tab:rpc}).
+
+\begin{table}[H]
+\centering
+\caption{Main database functions.}
+\label{tab:rpc}
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Function} & \textbf{What it checks / does} \\ \midrule
+available\_slots & Returns free start times for a date and total duration. \\
+create\_appointment & Validates services and deal, recomputes the price, checks the slot and the pending limit, notifies the owner. \\
+set\_appointment\_status & Owner decisions; re-checks availability under a lock before confirming. \\
+request\_cancellation / request\_reschedule & Enforce the notice period. \\
+mark\_paid & Owner records cash payment. \\
+add\_staff / remove\_staff / assign\_staff & Owner manages staff; refuses assigning someone on approved leave. \\
+staff\_set\_status & Staff can only mark their own confirmed appointments completed or no-show. \\
+request\_leave / cancel\_leave / decide\_leave & Leave rules; approval unassigns affected appointments. \\
+owner\_conversations / mark\_messages\_read & Chat inbox and read marks. \\
+register\_device\_token & Saves the phone token for push. \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Storage design}
+Two buckets are used. \texttt{salon-media} is public-read (service, deal and gallery pictures) and only the
+owner can write. \texttt{chat-audio} is \emph{private}: files are stored in a folder named after the
+conversation id; only that person and the owner can upload or listen, and the app plays recordings through
+temporary signed links.
+
+\section{Main Process Designs}
+\subsection{Booking and approval}
+\begin{enumerate}
+  \item The customer selects services (or a deal) and a date; the app asks \texttt{available\_slots} for free times.
+  \item The customer submits; \texttt{create\_appointment} validates everything and stores a Pending appointment
+        with a price snapshot, and inserts a notification for the owner.
+  \item A database trigger sends the notification to the push function; the owner's phone receives a push message.
+  \item The owner approves; \texttt{set\_appointment\_status} re-checks the slot under a lock and confirms.
+  \item The customer (and the assigned staff member) are notified; the appointment screens update live.
+\end{enumerate}
+
+\subsection{Push notification flow}
+\begin{enumerate}
+  \item After sign-in the app asks for permission and saves the Firebase token with \texttt{register\_device\_token}.
+  \item Any new row in \texttt{notifications} fires a trigger that calls the Edge Function \texttt{send-push}.
+  \item The function marks the row as pushed (so it is sent only once), loads the user's tokens and sends the
+        message through Firebase Cloud Messaging using a service-account secret kept on the server.
+\end{enumerate}
+
+\subsection{Voice notes}
+The app records audio in AAC format, uploads it to the private bucket under the conversation folder, then inserts
+a message that refers to the file and its length. The receiver sees a play bubble and streams the file through a
+signed link.
+
+\section{User Interface Design}
+The interface was first designed in Figma: 28 screens, a brand kit page and a locked vector logo that is never
+altered. The brand colour is magenta (\texttt{\#A5196F}) with soft rose tints, the typeface is Arimo, and
+screens follow Material Design \cite{m3} with usability heuristics \cite{nngheuristics}. Typical patterns are
+cards with rounded corners, one primary button style, bottom navigation per role, and a floating badge for
+unread messages.
+
+\begin{figure}[H]
+\centering
+\shotbox{Home screen}\hspace{0.4cm}\shotbox{Booking: pick time}\hspace{0.4cm}\shotbox{Owner dashboard}\hspace{0.4cm}\shotbox{Staff: today}
+\caption{Sample screens (replace the boxes with phone screenshots or Figma exports).}
+\end{figure}

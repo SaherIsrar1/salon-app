@@ -1,0 +1,127 @@
+% ---------------- Title page ----------------
+\begin{titlepage}
+\centering
+{\large\bfseries \UniversityName\par}
+\vspace{2pt}
+{\normalsize \FacultyName\par}
+\vspace{1.2cm}
+% Put your university logo here, e.g. \includegraphics[width=3cm]{university_logo.png}
+\fbox{\parbox[c][2.5cm][c]{2.5cm}{\centering\small\color{gray}University logo}}
+\vspace{1.2cm}
+
+{\Large\bfseries\ProjectTitle\par}
+\vspace{1cm}
+{\large
+\iffinalreport
+Final Year Project Report (Complete)\par
+\else
+Final Year Project Report -- Chapters 1 and 2\\ (7th Semester Submission)\par
+\fi}
+\vspace{0.8cm}
+{\normalsize Submitted in partial fulfilment of the requirements for the degree of\\[2pt]
+\textbf{\DegreeName}\par}
+\vspace{1cm}
+
+\begin{tabular}{l l}
+\textbf{Student:} & \StudentOneName \quad (\StudentOneReg)\\[6pt]
+\textbf{Supervisor:} & \SupervisorName, \SupervisorDesignation\\
+\textbf{Co-Supervisor:} & \CoSupervisorName\\
+\end{tabular}
+
+\vfill
+{\normalsize Session \SessionYears\par}
+{\normalsize \SubmissionMonthYear\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+
+% ---------------- Certificate ----------------
+\chapter*{Certificate of Approval}
+\addcontentsline{toc}{chapter}{Certificate of Approval}
+It is certified that the project titled \textbf{``\ProjectTitle''} was carried out by
+\StudentOneName{} (\StudentOneReg) under my supervision. In my opinion it is
+\iffinalreport fully adequate\else adequate\fi{} in scope and quality as a Final Year Project for the degree of
+\DegreeName.
+
+\vspace{2cm}
+\begin{tabular}{@{}p{7cm}p{7cm}@{}}
+\rule{6cm}{0.4pt} & \rule{6cm}{0.4pt}\\
+Supervisor: \SupervisorName & Head of Department\\
+\SupervisorDesignation & \FacultyName\\
+\end{tabular}
+
+% ---------------- Declaration ----------------
+\chapter*{Declaration}
+\addcontentsline{toc}{chapter}{Declaration}
+I declare that this report and the work described in it are my own, except where I have clearly acknowledged
+the work of others through citations and references. The report has not been submitted to any other university
+or institution for a degree or any other qualification.
+
+\vspace{1.5cm}
+\begin{tabular}{@{}p{6cm}@{}}
+\rule{5.5cm}{0.4pt}\\
+\StudentOneName\\
+\StudentOneReg\\
+\end{tabular}
+
+% ---------------- Acknowledgements ----------------
+\chapter*{Acknowledgements}
+\addcontentsline{toc}{chapter}{Acknowledgements}
+[Write your own acknowledgements here: thank your supervisor, your family, the Moments Salon management
+(Pir Mahal branch) for their time and requirements, and any friends who tested the application.]
+
+% ---------------- Abstract ----------------
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+Beauty salons in smaller cities still run most of their business through phone calls, walk-ins and chat
+messages. Bookings are written on paper or remembered, price and deal information is hard to share, double
+bookings happen, and staff schedules and leave are tracked informally. This project presents
+\textbf{Moments Salon}, an Android mobile application built for the Pir Mahal branch of Moments Salon. It gives
+three kinds of users their own experience: \emph{customers} browse services and deals, book and manage
+appointments, chat with the salon (text and voice notes) and read wellness tips; the \emph{owner} approves
+bookings, manages services, deals, staff, gallery, holidays and settings, and sees reports; and \emph{staff}
+see only their own assigned appointments, update the work they did, chat with the owner and apply for leave.
+
+\iffinalreport
+The application is written in Flutter and Dart with a simple MVVM structure, Provider for state management and
+GoRouter for navigation. Supabase provides authentication, a PostgreSQL database protected by Row Level
+Security, file storage and real-time updates, while Firebase Cloud Messaging delivers push notifications. All
+important rules, such as prices, availability, deal validation and leave approval, are enforced inside the
+database through checked functions, so the app cannot be tricked into breaking them. The system was verified
+with automated tests, database-level scenario checks and a manual test plan. The result is a complete,
+brand-consistent salon management application with 16 database tables, more than 40 screens and about
+11\,000 lines of Dart code.
+\else
+This report covers the first two chapters of the project: the introduction (problem, objectives, scope,
+methodology and plan) and the literature review (existing systems, technologies and the gap this project fills).
+The remaining chapters (requirements, design, implementation, testing and conclusion) are completed and
+submitted in the 8th semester together with the working application.
+\fi
+
+{\raggedright\textbf{Keywords:} salon appointment system, Flutter, Supabase, mobile application, MVVM, Row Level Security,
+push notifications.\par}
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\chapter*{List of Abbreviations}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+\begin{tabular}{@{}l l@{}}
+API & Application Programming Interface\\
+BaaS & Backend as a Service\\
+CRUD & Create, Read, Update, Delete\\
+ER & Entity--Relationship\\
+FCM & Firebase Cloud Messaging\\
+FYP & Final Year Project\\
+JWT & JSON Web Token\\
+MVVM & Model--View--ViewModel\\
+RLS & Row Level Security\\
+RPC & Remote Procedure Call (a database function called from the app)\\
+SQL & Structured Query Language\\
+SRS & Software Requirements Specification\\
+UI / UX & User Interface / User Experience\\
+\end{tabular}
+
+\clearpage
+\pagenumbering{arabic}

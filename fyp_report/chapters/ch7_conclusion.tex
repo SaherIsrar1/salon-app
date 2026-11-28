@@ -1,0 +1,49 @@
+\chapter{Conclusion and Future Work}
+
+\section{Conclusion}
+This project designed and built \textbf{Moments Salon}, an Android application for the Pir Mahal branch that
+replaces phone-and-paper booking with a secure, branded and real-time system. Customers can browse services and
+deals, book, change and review appointments, and talk to the salon by text or voice. The owner can approve work,
+manage services, deals, staff, leave, gallery, wellness content, holidays and settings, and read reports. Staff
+have their own panel with a personal schedule, leave requests and a chat with the owner.
+
+Table~\ref{tab:objectives} relates the results to the objectives of Chapter~1.
+
+\begin{table}[H]
+\centering
+\caption{Objectives and outcome.}
+\label{tab:objectives}
+\small
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+\textbf{Objective} & \textbf{Outcome} & \textbf{Status} \\ \midrule
+1. Customer booking & Services, deals, slots, request, reschedule, cancel, review & Achieved \\
+2. Owner dashboard & Approvals, services, deals, staff, gallery, holidays, settings, reports & Achieved \\
+3. Staff panel & Own schedule, status update, leave, chat & Achieved \\
+4. Real-time chat with voice & Text, voice notes, delete, unread badges, staff--owner chat & Achieved \\
+5. Push notifications & Implemented; requires the server secret to be configured & Achieved (configuration step) \\
+6. Server-enforced rules & Row Level Security and checked functions for all important actions & Achieved \\
+7. Brand-accurate interface & Figma design, brand kit, unaltered logo, consistent theme & Achieved \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Contributions}
+\begin{itemize}
+  \item A complete three-role salon application using Flutter, Supabase and Firebase.
+  \item A secure database design in which the database, not the app, guards prices, availability and access.
+  \item Reuse of one chat design for customer--owner and staff--owner conversations, including private voice notes.
+  \item A reproducible backend: numbered migrations, documentation and a test checklist.
+\end{itemize}
+
+\section{Future Work}
+\begin{itemize}
+  \item Release on iOS and publish on Google Play and the App Store.
+  \item Support more Moments Salon branches (add a branch field and per-branch settings and staff).
+  \item Online payment through local payment providers and e-receipts.
+  \item Automatic reminders before appointments and a waiting list for full days.
+  \item Loyalty points, referral codes and gift vouchers.
+  \item Urdu language support and right-to-left layout.
+  \item A web admin dashboard with richer analytics and exportable reports.
+  \item Staff shift planning, attendance and commission tracking.
+  \item A formal usability study and load testing with real users.
+\end{itemize}

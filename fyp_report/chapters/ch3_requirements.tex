@@ -1,0 +1,174 @@
+\chapter{Requirements Analysis}
+
+This chapter lists who uses the system, what it must do (functional requirements), how well it must do it
+(non-functional requirements) and the business rules that the system enforces.
+
+\section{Stakeholders and Actors}
+\begin{table}[H]
+\centering
+\caption{System actors.}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Actor} & \textbf{Description} \\ \midrule
+Visitor & A person who has not signed in. Can only see the sign-in and registration screens. \\
+Customer & A registered client of the Pir Mahal branch. Books and manages appointments, chats with the salon. \\
+Owner & The salon owner/manager. One owner account is created privately; there is no public owner sign-up. \\
+Staff & A salon employee added by the owner. Sees only their own assigned work. \\
+System & Automatic tasks: notifications, push messages, validation of prices and time slots. \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Use Case Diagram}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  actor/.style={draw,rounded corners,fill=momentspale,minimum width=2cm,minimum height=0.8cm,align=center},
+  uc/.style={draw=momentsmagenta,ellipse,align=center,font=\footnotesize,minimum width=3.4cm,minimum height=0.8cm},
+  line/.style={gray}]
+  \node[actor] (c) at (-5.6,0) {Customer};
+  \node[actor] (o) at (0,-6.6) {Owner};
+  \node[actor] (s) at (5.6,0) {Staff};
+
+  \node[uc] (u1) at (-2.4,1.6) {Register / sign in};
+  \node[uc] (u2) at (-2.4,0.5) {Browse services and deals};
+  \node[uc] (u3) at (-2.4,-0.6) {Book / reschedule / cancel};
+  \node[uc] (u4) at (-2.4,-1.7) {Chat and voice notes};
+  \node[uc] (u5) at (-2.4,-2.8) {Review a visit};
+
+  \node[uc] (u6) at (2.4,1.6) {View assigned schedule};
+  \node[uc] (u7) at (2.4,0.5) {Mark done / no-show};
+  \node[uc] (u8) at (2.4,-0.6) {Apply for leave};
+  \node[uc] (u9) at (2.4,-1.7) {Chat with owner};
+
+  \node[uc] (u10) at (-2.6,-4.4) {Approve / reject bookings};
+  \node[uc] (u11) at (2.6,-4.4) {Manage services, deals, gallery};
+  \node[uc] (u12) at (-2.6,-5.6) {Manage staff, assign work};
+  \node[uc] (u13) at (2.6,-5.6) {Decide staff leave};
+  \node[uc] (u14) at (-2.6,-7.8) {Settings, holidays, blocked time};
+  \node[uc] (u15) at (2.6,-7.8) {Reports and customer list};
+
+  \foreach \u in {u1,u2,u3,u4,u5} \draw[line] (c) -- (\u);
+  \foreach \u in {u6,u7,u8,u9} \draw[line] (s) -- (\u);
+  \foreach \u in {u10,u11,u12,u13,u14,u15} \draw[line] (o) -- (\u);
+\end{tikzpicture}
+\caption{Use case diagram of the system.}
+\end{figure}
+
+\section{Functional Requirements}
+Each requirement has an identifier (FR-C for customer, FR-O for owner, FR-S for staff, FR-G for general).
+
+\subsection{General}
+\begin{longtable}{@{}l L{11.2cm}@{}}
+\toprule \textbf{ID} & \textbf{Requirement} \\ \midrule \endhead
+FR-G1 & Users shall register with name, email and password; a customer account is created by default. \\
+FR-G2 & Users shall sign in and out; the session shall be restored when the app reopens; signing out shall ask for confirmation. \\
+FR-G3 & After sign-in, each user shall be taken to the area of their role and shall not be able to open another role's screens. \\
+FR-G4 & Users shall receive in-app notifications that update live and a badge for unread items. \\
+FR-G5 & Users shall receive push notifications on their phone when a notification is created for them. \\
+FR-G6 & The Back button on a main tab shall return to the first tab and then ask before exiting the app. \\
+FR-G7 & The app shall show a Help and contact screen with call, WhatsApp, chat, email, address, hours and common questions. \\ \bottomrule
+\end{longtable}
+
+\subsection{Customer}
+\begin{longtable}{@{}l L{11.2cm}@{}}
+\toprule \textbf{ID} & \textbf{Requirement} \\ \midrule \endhead
+FR-C1 & View the active services with picture, description, price and duration. \\
+FR-C2 & View live deals with picture, description, validity dates and the deal price. \\
+FR-C3 & Select one or more services, pick a date and a free time slot, review the price and submit a booking request. \\
+FR-C4 & Book a deal with one tap: the deal's services are added and the deal price is charged. \\
+FR-C5 & See all own appointments with their status (pending, confirmed, completed, cancelled, rejected, no-show). \\
+FR-C6 & Request a cancellation or a new time, subject to the salon's notice period. \\
+FR-C7 & Write one review for each completed appointment. \\
+FR-C8 & Chat with the salon: send text and voice messages, delete own messages, see unread badges, call the salon. \\
+FR-C9 & Read the Beauty and Wellness Corner (skincare, haircare, hygiene) with a daily tip, and view the salon gallery. \\ \bottomrule
+\end{longtable}
+
+\subsection{Owner}
+\begin{longtable}{@{}l L{11.2cm}@{}}
+\toprule \textbf{ID} & \textbf{Requirement} \\ \midrule \endhead
+FR-O1 & Dashboard with pending requests, today's bookings and quick figures. \\
+FR-O2 & Approve, reject, complete or mark a booking as paid; handle cancel and reschedule requests. \\
+FR-O3 & Add, edit, hide and delete services, including a picture. \\
+FR-O4 & Create, edit, publish, hide and delete deals with a picture, description, dates, linked services and discount; use ready-made templates. \\
+FR-O5 & Add or remove staff (a registered person is made staff by email) and assign or change the staff member of a booking. \\
+FR-O6 & Approve or reject staff leave; the system removes the person from affected appointments. \\
+FR-O7 & Chat with customers and with staff; see an inbox with unread counts. \\
+FR-O8 & Manage Wellness tips and the Gallery. \\
+FR-O9 & Set holidays and blocked time periods that remove slots from booking. \\
+FR-O10 & Edit salon settings: description, address, phone, WhatsApp, email, opening hours, closed days, cancel and reschedule notice. \\
+FR-O11 & View the customer list and reports (bookings, revenue and popular services). \\ \bottomrule
+\end{longtable}
+
+\subsection{Staff}
+\begin{longtable}{@{}l L{11.2cm}@{}}
+\toprule \textbf{ID} & \textbf{Requirement} \\ \midrule \endhead
+FR-S1 & See today's schedule and a calendar of only the appointments assigned to them. \\
+FR-S2 & Open the booking details and mark a confirmed appointment as completed or no-show. \\
+FR-S3 & Apply for leave for a date range with a reason; withdraw a request; see its status and the owner's note. \\
+FR-S4 & Chat with the owner (text and voice notes). \\
+FR-S5 & See own statistics: done this month, upcoming, approved leave days. \\
+FR-S6 & Receive a notification when an appointment is assigned or leave is decided. \\ \bottomrule
+\end{longtable}
+
+\section{Non-Functional Requirements}
+\begin{longtable}{@{}l l L{9.8cm}@{}}
+\toprule \textbf{ID} & \textbf{Quality} & \textbf{Requirement} \\ \midrule \endhead
+NFR-1 & Security & All tables use Row Level Security; customers see only their own data; secret keys are never inside the app; voice notes are in a private bucket. \\
+NFR-2 & Integrity & Prices, durations, availability, deal validity and leave rules are calculated or checked on the server. \\
+NFR-3 & Usability & A consistent brand-based interface, large touch targets, clear messages and confirmation for risky actions. \\
+NFR-4 & Performance & Lists and slots shall load in a few seconds on a normal mobile connection; changes appear live without refreshing. \\
+NFR-5 & Reliability & Errors shall be shown in friendly language; no message or booking may be lost silently. \\
+NFR-6 & Compatibility & Runs on Android phones supported by the Flutter version used. \\
+NFR-7 & Maintainability & Feature-based folders, MVVM, and versioned database migrations. \\
+NFR-8 & Cost & Runs on free tiers of Supabase and Firebase for a single branch. \\ \bottomrule
+\end{longtable}
+
+\section{Business Rules}
+\begin{enumerate}
+  \item A new booking starts as \emph{Pending}; only the owner can confirm it.
+  \item Price and duration come from the services table (or the deal) on the server and are saved as a snapshot,
+        so later price changes do not alter old bookings.
+  \item Free times respect opening hours, closed weekdays, blocked periods, minimum notice, the booking window
+        and already confirmed appointments (checked again, under a lock, at the moment of approval).
+  \item A deal can be booked only while it is live and only with exactly its own services.
+  \item Cancellation and rescheduling must respect the notice period set by the owner (default 12 hours).
+  \item A customer may have at most 5 pending requests.
+  \item A review is allowed once, only for the customer's own completed appointment.
+  \item Staff see only appointments assigned to them; staff on approved leave cannot be assigned work on those days.
+  \item Leave can be requested only for future dates, up to 31 days at a time, and may not overlap another
+        pending or approved leave.
+  \item A user can delete only their own chat messages.
+\end{enumerate}
+
+\section{Detailed Use Cases}
+\subsection{UC-1: Book an appointment}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+Actor & Customer \\
+Precondition & Signed in as a customer. \\
+Main flow & 1) Choose one or more services (or tap ``Book this deal''). 2) Choose a date; the app shows free slots
+  that fit the total duration. 3) Review services, total and any deal discount. 4) Submit. 5) The system creates a
+  Pending appointment and notifies the owner. \\
+Alternative flows & No slot available: choose another date. Deal expired or a service hidden: the system refuses and
+  shows a message. \\
+Postcondition & The appointment is stored as Pending and visible to the customer and the owner. \\ \bottomrule
+\end{tabularx}
+
+\subsection{UC-2: Approve a booking}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+Actor & Owner \\
+Main flow & 1) Open a pending request. 2) Optionally assign a staff member. 3) Approve. 4) The system re-checks the
+  slot under a lock, confirms the booking and notifies the customer (and the staff member). \\
+Alternative flow & The slot was taken meanwhile: the system refuses with a conflict message. \\ \bottomrule
+\end{tabularx}
+
+\subsection{UC-3: Apply for leave}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+Actor & Staff, then Owner \\
+Main flow & 1) Staff choose a date range and a reason and send. 2) The owner is notified, reviews the request and
+  approves or rejects it with an optional note. 3) On approval the staff member's pending and confirmed
+  appointments in that period become unassigned, and the owner is told to reassign them. 4) The staff member is
+  notified of the decision. \\ \bottomrule
+\end{tabularx}

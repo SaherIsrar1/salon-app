@@ -1,0 +1,87 @@
+\chapter{Testing and Evaluation}
+
+\section{Testing Strategy}
+Testing combined four levels \cite{sommerville2016,pressman2014}:
+\begin{enumerate}
+  \item \textbf{Automated unit and widget tests} in Flutter (\texttt{flutter test}).
+  \item \textbf{Static analysis} with \texttt{flutter analyze} and the recommended lint rules.
+  \item \textbf{Database scenario checks:} SQL scripts that act as different users (customer, owner, staff)
+        and confirm that rules and Row Level Security behave as designed.
+  \item \textbf{Manual system testing} on a real Android phone using the test cases below.
+\end{enumerate}
+
+\section{Automated Tests and Static Analysis}
+\begin{table}[H]
+\centering
+\caption{Automated results.}
+\begin{tabularx}{\textwidth}{@{}l X L{3.4cm}@{}}
+\toprule
+\textbf{Test set} & \textbf{What it covers} & \textbf{Result} \\ \midrule
+\texttt{logo\_test} & The brand logo loads and renders at several sizes, is bundled as an asset, and the brand magenta equals the website colour. & Passed \\
+\texttt{widget\_test} & The app builds and shows the first screen. & Passed \\
+\texttt{features\_test} & Models, price and duration calculation, deal booking rules, slot and overlap logic. & Passed \\
+Total & 22 automated tests & \textbf{22 / 22 passed} \\
+\texttt{flutter analyze} & Static analysis of the whole project & No errors or warnings (three informational notes about deprecated Firebase token methods) \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Database Scenario Checks}
+During development, scripted checks were run against the database while impersonating each role. They included
+about 28 customer and owner checks, 18 further checks (for example availability, conflicts, cancellation rules,
+reviews) and 5 staff checks. Examples of what was verified:
+\begin{itemize}
+  \item a customer cannot read another customer's bookings or messages;
+  \item a customer cannot confirm, price or delete a booking directly;
+  \item two requests for the same time cannot both be confirmed;
+  \item cancellation and reschedule inside the notice period are refused;
+  \item a deal cannot be booked with other services or after it expires;
+  \item staff see only their own appointments and cannot touch other tables;
+  \item a user cannot change their own role.
+\end{itemize}
+The leave, chat-delete and staff--owner chat rules (added later) are covered by the manual test cases.
+
+\section{Manual Test Cases}
+The result column is filled in after running each case on the device.
+
+\begin{longtable}{@{}l L{2.2cm} L{4.6cm} L{3.4cm} l@{}}
+\toprule \textbf{ID} & \textbf{Area} & \textbf{Steps} & \textbf{Expected result} & \textbf{Result} \\ \midrule \endhead
+T1 & Auth & Register a new customer and sign in. & Customer Home opens. & \\
+T2 & Auth & Sign in as the owner. & Owner dashboard opens; customer URLs are not reachable. & \\
+T3 & Auth & Tap Sign out. & Confirmation appears; user is signed out only after confirming. & \\
+T4 & Booking & Choose 2 services, a date and a slot, submit. & Pending booking with correct total. & \\
+T5 & Booking & Owner approves the request. & Customer sees Confirmed and gets a notification. & \\
+T6 & Booking & Two customers request the same slot; owner approves one then the other. & Second approval is refused (conflict). & \\
+T7 & Deals & Tap ``Book this deal''. & Deal services pre-selected; total equals the deal price. & \\
+T8 & Booking & Request cancellation inside the notice period. & Request is refused with a clear message. & \\
+T9 & Reviews & Complete a booking, then review it. & One review is saved; a second is refused. & \\
+T10 & Chat & Customer sends a text message. & Owner sees it live; newest message at the bottom; badge count shown. & \\
+T11 & Chat & Record and send a voice note; owner plays it. & Voice bubble appears and plays. & \\
+T12 & Chat & Long-press own message and delete. & Confirmation, then message removed for both. & \\
+T13 & Owner & Add a service with a photo. & Service and picture appear for customers. & \\
+T14 & Owner & Create a deal from a template with dates. & Deal shows only within its dates. & \\
+T15 & Staff & Owner adds a registered user as staff and assigns a booking. & Staff sees only that booking and is notified. & \\
+T16 & Staff & Staff marks a confirmed booking completed. & Status changes; owner is notified. & \\
+T17 & Leave & Staff applies for leave; owner approves. & Staff's bookings in that period are unassigned; both are notified. & \\
+T18 & Leave & Owner tries to assign staff on approved leave. & Assignment is refused with a message. & \\
+T19 & Chat & Staff chats with the owner. & Owner inbox shows the conversation labelled Staff. & \\
+T20 & Push & Create a notification while the app is closed. & Push message arrives on the phone. & \\
+T21 & Navigation & Press Back on the first tab. & ``Exit?'' confirmation appears. & \\
+T22 & Help & Open Help and contact; tap Call and WhatsApp. & Dialer and WhatsApp open with the salon's numbers. & \\
+T23 & Settings & Owner blocks a holiday. & Those times no longer appear as free slots. & \\
+T24 & Security & Customer tries another customer's data through the app. & Nothing is returned (Row Level Security). & \\ \bottomrule
+\end{longtable}
+
+\section{Usability and Performance Observations}
+The application was run on a physical Android phone during development, and each reported problem was corrected
+before the next cycle (for example order of messages, cropped images and navigation labels). Lists and slots load
+quickly on a normal mobile connection, and live updates appear without refreshing. A formal user study with
+several customers and staff members is proposed as future work.
+
+\section{Limitations}
+\begin{itemize}
+  \item Only Android is built and tested; the Flutter code base can be extended to iOS.
+  \item Payment is by cash; there is no online payment.
+  \item Push notifications need the Firebase service-account secret to be configured on the server.
+  \item The free tiers of Supabase and Firebase have limits and a free project may pause after inactivity.
+  \item Email confirmation is on, so a new user must confirm the email before signing in.
+\end{itemize}

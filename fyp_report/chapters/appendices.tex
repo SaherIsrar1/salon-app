@@ -1,0 +1,80 @@
+\chapter{Database Migrations}
+\begin{table}[H]
+\centering
+\caption{Supabase migrations applied in order.}
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{No.} & \textbf{Content} \\ \midrule
+01 & Core tables (profiles, settings, services, offers, appointments, messages, reviews, notifications, blocked slots) \\
+02 & Functions and triggers (profile creation, slot calculation, booking, status changes) \\
+03 & Row Level Security policies and grants \\
+04 & Storage bucket, realtime publication and starter data \\
+05 & Table grants for signed-in users \\
+06 & Visitors may evaluate the owner check \\
+07 & Staff role added to the role type \\
+08 & Staff, wellness tips, gallery and deal improvements \\
+09 & Storage SELECT policy for the owner \\
+10 & Offers linked to services and deal booking on the server \\
+11 & Chat voice notes: audio columns and private bucket \\
+12 & Device tokens for push notifications \\
+13 & Push trigger and the pushed flag \\
+14 & Delete own chat messages \\
+15 & Staff leave requests and related functions \\
+16 & Staff--owner chat support in the owner inbox \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\chapter{User Manual}
+\section{Customer}
+\begin{enumerate}
+  \item \textbf{Register and sign in.} Open the app, tap Register, enter name, email and password, confirm the
+        email if asked, then sign in.
+  \item \textbf{Book.} Open Services, choose one or more, tap Continue, pick a date and a time, check the
+        summary and tap Submit. The booking is Pending until the salon confirms.
+  \item \textbf{Use a deal.} Open Deals and tap Book this deal; choose date and time.
+  \item \textbf{Manage bookings.} Open Bookings; choose a booking to cancel or ask for a new time.
+  \item \textbf{Chat.} Tap the chat icon on Home. Type a message or tap the microphone to record a voice note;
+        long-press your own message to delete it. Use the phone icon to call the salon.
+  \item \textbf{Help.} Profile $>$ Help and contact for phone, WhatsApp, address, hours and common questions.
+\end{enumerate}
+
+\section{Owner}
+\begin{enumerate}
+  \item Sign in with the owner account. The Dashboard shows pending requests.
+  \item \textbf{Approve or reject} a request; optionally assign staff.
+  \item \textbf{More} contains Customers, Staff, Staff leave, Messages, Reports, Wellness tips, Gallery,
+        Holidays and blocked time, and Salon settings.
+  \item \textbf{Add staff:} the person registers first; then More $>$ Staff $>$ Add staff member with their email.
+  \item \textbf{Leave:} More $>$ Staff leave; approve or reject with an optional note.
+  \item \textbf{Salon settings:} enter address, phone, WhatsApp, email, hours and notice periods.
+\end{enumerate}
+
+\section{Staff}
+\begin{enumerate}
+  \item Sign in; the Today tab shows assigned appointments.
+  \item Open an appointment and mark it completed or no-show after the service.
+  \item Account $>$ My leave $>$ Apply for leave. Account $>$ Chat with the owner.
+\end{enumerate}
+
+\chapter{Screen Inventory}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Area} & \textbf{Screens} \\ \midrule
+Common & Splash, Login, Register, Notifications, Chat, Help and contact \\
+Customer & Home, Services, Service details, Deals, Booking date and time, Booking review, Booking success,
+ My appointments, Appointment details, Write review, Wellness, Profile \\
+Owner & Dashboard, Appointments, Appointment details, Services, Service editor, Offers, Offer editor, Customers,
+ Messages, Staff, Staff leave, Wellness tips, Gallery, Holidays and blocked time, Reports, Settings, More \\
+Staff & Today, Schedule, Appointment details, Account, My leave \\ \bottomrule
+\end{tabularx}
+
+\chapter{Running the Project}
+\begin{lstlisting}[caption={Commands to run and test the application.}]
+flutter pub get
+flutter analyze
+flutter test
+flutter run            # with an Android phone connected
+\end{lstlisting}
+The database is described in the repository file \texttt{supabase/BACKEND.md}. The Firebase service-account
+secret is added in the Supabase dashboard (Edge Functions $>$ Secrets) under the name \texttt{FCM\_SERVICE\_ACCOUNT}.
