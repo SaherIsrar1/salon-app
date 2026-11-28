@@ -85,3 +85,13 @@ With it ON, a new customer must click the link in their email before signing in.
 * The Pir Mahal address, phone and WhatsApp are still empty: the owner enters them in More > Salon settings (the Call button needs the phone).
 * Test voice notes: send one from the customer, then play it as the owner; check a customer cannot open another customer's audio.
 * Test deals: Home > a deal > Book this deal > pick a time; the price must equal the deal price.
+
+## Push fix: service_role grants
+If pushes never arrive and the `send-push` response is always "skipped", the Edge Function (role `service_role`) has no table permissions. Run once:
+```sql
+grant usage on schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+alter default privileges in schema public grant select, insert, update, delete on tables to service_role;
+```
+(Applied to the live project as migration `grant_service_role_for_push`.)
