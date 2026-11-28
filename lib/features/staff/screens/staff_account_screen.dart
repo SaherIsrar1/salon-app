@@ -96,7 +96,7 @@ class StaffAccountScreen extends StatelessWidget {
                   _Link(
                     icon: Icons.chat_bubble_outline,
                     label: 'Chat with the owner',
-                    badge: context.watch<ChatViewModel>().unreadTotal,
+                    badge: context.select<ChatViewModel, int>((c) => c.unreadTotal),
                     badgeLabel: '',
                     onTap: () => context.push('/staff/chat'),
                   ),

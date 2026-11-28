@@ -35,6 +35,14 @@ To make someone staff: they register in the app first, then the owner adds their
 | **Push notifications** (12-13) | The app saves each phone's Firebase token in `device_tokens` (`register_device_token`). A trigger on `notifications` calls the Edge Function **`send-push`**, which sends the push through Firebase Cloud Messaging and marks the row `pushed_at` so it is sent only once. It needs the secret **`FCM_SERVICE_ACCOUNT`** (Firebase service-account JSON) set in Dashboard > Edge Functions > Secrets. Until then nothing is sent, and the app works normally with in-app live notifications. |
 | **Staff leave** (15) | Staff apply for leave (Account > My leave); the owner approves or rejects in More > Staff leave. Approval unassigns that person's pending/confirmed appointments on those days, and `assign_staff` refuses staff on approved leave. Tables/functions: `leave_requests`, `request_leave`, `cancel_leave`, `decide_leave`. |
 
+| **Chat: reply, seen, clear** (17-18) | `messages.reply_to / reply_preview / reply_role` (a reply must point at a message of the same conversation, checked by `reply_target_ok`). Ticks: one tick = sent, two light-blue ticks = seen (`read_at`, set by `mark_messages_read`). **Clear chat** (`clear_chat`, table `chat_clears`) hides the messages for ONE person only; the other person keeps them. The app applies live events one by one (insert / seen / delete) instead of reloading the whole chat. |
+
+### Push notifications do not arrive? Checklist
+1. **Secret:** Dashboard > Edge Functions > Secrets > `FCM_SERVICE_ACCOUNT` = the full JSON of a Firebase service-account key (Firebase console > Project settings > Service accounts > Generate new private key). Without it the function answers "FCM_SERVICE_ACCOUNT secret is missing" and nothing is sent. Check with: `select status_code, content from net._http_response order by created desc limit 5;`
+2. **Token:** `select count(*) from public.device_tokens;` must be at least the number of phones (the app saves it after login).
+3. **Phone:** Android 13+ must have notifications allowed for the app (the app asks once). The app shows a pop-up itself while it is open; when it is closed Android shows it (channel `moments_default`, high priority).
+4. Only notifications created AFTER the secret was added are pushed.
+
 **Lesson:** Supabase `.order('col')` sorts **descending** by default. Always write `ascending: true` for oldest-first lists (chat, services).
 
 ## Booking rules enforced by the database

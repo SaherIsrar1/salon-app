@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -17,47 +19,58 @@ class VoicePlayer extends StatefulWidget {
 }
 
 class _VoicePlayerState extends State<VoicePlayer> {
-  final _player = AudioPlayer();
+  // The audio player is created only when someone taps play. A chat with many voice notes used to
+  // create one player (and four listeners) per bubble up front, which made scrolling heavy.
+  AudioPlayer? _player;
+  final List<StreamSubscription<dynamic>> _subs = [];
   bool _playing = false;
   bool _loading = false;
   Duration _position = Duration.zero;
   Duration? _total;
 
-  @override
-  void initState() {
-    super.initState();
-    _player.onPlayerStateChanged.listen((s) {
-      if (mounted) setState(() => _playing = s == PlayerState.playing);
-    });
-    _player.onPositionChanged.listen((p) {
-      if (mounted) setState(() => _position = p);
-    });
-    _player.onDurationChanged.listen((d) {
-      if (mounted) setState(() => _total = d);
-    });
-    _player.onPlayerComplete.listen((_) {
-      if (mounted) setState(() => _position = Duration.zero);
-    });
+  AudioPlayer _ensurePlayer() {
+    final existing = _player;
+    if (existing != null) return existing;
+    final p = AudioPlayer();
+    _subs.addAll([
+      p.onPlayerStateChanged.listen((s) {
+        if (mounted) setState(() => _playing = s == PlayerState.playing);
+      }),
+      p.onPositionChanged.listen((pos) {
+        if (mounted) setState(() => _position = pos);
+      }),
+      p.onDurationChanged.listen((d) {
+        if (mounted) setState(() => _total = d);
+      }),
+      p.onPlayerComplete.listen((_) {
+        if (mounted) setState(() => _position = Duration.zero);
+      }),
+    ]);
+    return _player = p;
   }
 
   @override
   void dispose() {
-    _player.dispose();
+    for (final s in _subs) {
+      s.cancel();
+    }
+    _player?.dispose();
     super.dispose();
   }
 
   Future<void> _toggle() async {
     try {
+      final player = _ensurePlayer();
       if (_playing) {
-        await _player.pause();
+        await player.pause();
         return;
       }
-      if (_player.source == null) {
+      if (player.source == null) {
         setState(() => _loading = true);
         final url = await context.read<ChatViewModel>().audioUrl(widget.message.audioPath!);
-        await _player.play(UrlSource(url));
+        await player.play(UrlSource(url));
       } else {
-        await _player.resume();
+        await player.resume();
       }
     } catch (_) {
       if (mounted) {

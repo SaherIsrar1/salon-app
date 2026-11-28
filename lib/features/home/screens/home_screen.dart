@@ -56,7 +56,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
                 RoundIconButton(
-                  badge: context.watch<ChatViewModel>().unreadTotal,
+                  badge: context.select<ChatViewModel, int>((c) => c.unreadTotal),
                   icon: Icons.chat_bubble_outline,
                   iconColor: AppColors.deepRose,
                   onTap: () => context.push('/chat'),
