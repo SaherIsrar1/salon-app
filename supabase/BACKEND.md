@@ -86,6 +86,11 @@ With it ON, a new customer must click the link in their email before signing in.
 * Test voice notes: send one from the customer, then play it as the owner; check a customer cannot open another customer's audio.
 * Test deals: Home > a deal > Book this deal > pick a time; the price must equal the deal price.
 
+## Update: reminders, review photos with owner reply, Google sign-in (migration 19)
+* **Reminders**: the function send_appointment_reminders() runs every 5 minutes through pg_cron. It notifies the customer one hour before a confirmed appointment and, from 6 PM Pakistan time, the evening before. Each reminder is sent once (table ppointment_reminders). The notification becomes a push through the existing trigger.
+* **Photo reviews and owner reply**: eviews.photo_path (private bucket eview-photos, a customer uploads into their own folder and the trigger checks the path), eviews.owner_reply, function eply_to_review (owner only). Owner: More > Customer reviews. The customer sees the reply on the appointment.
+* **Google sign-in**: the button shows only after the Web client ID is put in lib/core/config/google_config.dart. Setup: Google Cloud Console > OAuth consent screen, then an **Android** OAuth client (package com.example.moments_salon plus the SHA-1 of the signing key) and a **Web application** client. Supabase > Authentication > Providers > Google: enable, paste the Web client ID and secret, switch on **Skip nonce check**. New Google users become customers; booking asks for a phone number first.
+
 ## Push fix: service_role grants
 If pushes never arrive and the `send-push` response is always "skipped", the Edge Function (role `service_role`) has no table permissions. Run once:
 ```sql

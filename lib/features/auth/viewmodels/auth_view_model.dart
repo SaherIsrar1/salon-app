@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/config/google_config.dart';
 import '../../../core/config/supabase_client.dart';
 import '../../../core/services/push_service.dart';
 import '../../../core/utils/error_text.dart';
@@ -94,6 +96,29 @@ class AuthViewModel extends ChangeNotifier {
     }
   }
 
+  /// Sign in (or sign up) with a Google account. New people become customers.
+  Future<AuthResult> signInWithGoogle() async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      final google = GoogleSignIn.instance;
+      await google.initialize(serverClientId: kGoogleWebClientId);
+      final account = await google.authenticate();
+      final idToken = account.authentication.idToken;
+      if (idToken == null) return const AuthResult(ok: false, message: 'Google did not return a sign-in token. Please try again.');
+      await supabase.auth.signInWithIdToken(provider: OAuthProvider.google, idToken: idToken);
+      await _onSession(supabase.auth.currentSession);
+      return const AuthResult(ok: true);
+    } on GoogleSignInException catch (e) {
+      return AuthResult(ok: false, message: e.code == GoogleSignInExceptionCode.canceled ? 'Google sign-in was cancelled.' : 'Google sign-in failed. Please try again.');
+    } catch (e) {
+      return AuthResult(ok: false, message: friendlyError(e));
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
   /// Public registration ALWAYS creates a customer (a database trigger enforces it).
   Future<AuthResult> register(String name, String phone, String email, String password) async {
     _isLoading = true;
@@ -115,6 +140,20 @@ class AuthViewModel extends ChangeNotifier {
     } finally {
       _isLoading = false;
       notifyListeners();
+    }
+  }
+
+  /// Saves the phone number (people who signed in with Google have none yet).
+  Future<String?> setPhone(String phone) async {
+    final p = phone.trim();
+    if (p.length < 10) return 'Please enter a valid phone number';
+    try {
+      await supabase.rpc('update_my_phone', params: {'p_phone': p});
+      _profile = await supabase.from('profiles').select().eq('id', supabase.auth.currentUser!.id).single();
+      notifyListeners();
+      return null;
+    } catch (e) {
+      return friendlyError(e);
     }
   }
 

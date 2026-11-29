@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/logo_mark.dart';
+import '../../../core/config/google_config.dart';
 import '../viewmodels/auth_view_model.dart';
 
 /// Sign-in screen for customers and the owner (same screen, the role decides what they see next).
@@ -35,6 +36,11 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!result.ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(result.message ?? 'Sign-in failed')));
     }
+  }
+
+  Future<void> _google() async {
+    final result = await context.read<AuthViewModel>().signInWithGoogle();
+    if (mounted && !result.ok) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(result.message ?? 'Google sign-in failed')));
   }
 
   @override
@@ -110,6 +116,12 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 24),
                 AppButton(label: 'Sign in', onPressed: _submit, loading: loading),
+                if (googleSignInEnabled) ...[
+                  const SizedBox(height: 14),
+                  Row(children: [const Expanded(child: Divider()), Padding(padding: const EdgeInsets.symmetric(horizontal: 10), child: Text('or', style: text.bodySmall?.copyWith(color: AppColors.muted))), const Expanded(child: Divider())]),
+                  const SizedBox(height: 14),
+                  AppButton(label: 'Continue with Google', icon: Icons.g_mobiledata, kind: AppButtonKind.secondary, onPressed: loading ? null : _google),
+                ],
                 const SizedBox(height: 20),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,

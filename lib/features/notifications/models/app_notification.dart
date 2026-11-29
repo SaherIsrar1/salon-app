@@ -32,6 +32,8 @@ class AppNotification {
 
   IconData get icon {
     if (type == 'message') return Icons.chat_bubble_outline;
+    if (type == 'appointment_reminder') return Icons.alarm;
+    if (type == 'review_reply') return Icons.reply;
     if (type.contains('confirmed')) return Icons.check_circle_outline;
     if (type.contains('rejected') || type.contains('cancel')) return Icons.info_outline;
     if (type.contains('request')) return Icons.schedule;

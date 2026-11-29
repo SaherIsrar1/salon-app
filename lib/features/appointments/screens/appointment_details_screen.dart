@@ -9,6 +9,7 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/bottom_action_bar.dart';
 import '../../../core/widgets/round_icon_button.dart';
 import '../../reviews/viewmodels/reviews_view_model.dart';
+import '../../reviews/widgets/review_widgets.dart';
 import '../models/appointment.dart';
 import '../viewmodels/appointments_view_model.dart';
 import '../widgets/appointment_actions.dart';
@@ -128,6 +129,12 @@ class AppointmentDetailsScreen extends StatelessWidget {
                 _HistoryRow(title: 'Request submitted', color: AppColors.rose),
                 if (a.status != AppointmentStatus.pending)
                   _HistoryRow(title: a.status.label, color: statusColor),
+                if (reviews.reviewFor(a.id) != null) ...[
+                  const SizedBox(height: 16),
+                  Text('Your review', style: text.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 8),
+                  AppCard(padding: const EdgeInsets.all(14), child: ReviewBody(review: reviews.reviewFor(a.id)!)),
+                ],
                 const SizedBox(height: 14),
                 Text(
                   'You can request a change or cancellation up to 12 hours before your '

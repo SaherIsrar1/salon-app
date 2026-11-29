@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/utils/photo_picker.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/bottom_action_bar.dart';
 import '../../../core/widgets/round_icon_button.dart';
@@ -23,6 +24,7 @@ class WriteReviewScreen extends StatefulWidget {
 class _WriteReviewScreenState extends State<WriteReviewScreen> {
   int _rating = 4;
   bool _sending = false;
+  PickedPhoto? _photo;
   final _controller = TextEditingController();
 
   static const _labels = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
@@ -119,6 +121,25 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
+                if (_photo != null)
+                  Stack(children: [
+                    ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.memory(_photo!.bytes, height: 160, width: double.infinity, fit: BoxFit.cover)),
+                    Positioned(right: 6, top: 6, child: RoundIconButton(icon: Icons.close, onTap: () => setState(() => _photo = null))),
+                  ])
+                else
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      try {
+                        final p = await pickPhoto();
+                        if (p != null) setState(() => _photo = p);
+                      } on PhotoPickException catch (e) {
+                        if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+                      }
+                    },
+                    icon: const Icon(Icons.add_a_photo_outlined, size: 18),
+                    label: const Text('Add a photo (optional)'),
+                  ),
+                const SizedBox(height: 14),
                 Text(
                   'You can review because this appointment was marked Completed by the salon. '
                   'One review per appointment.',
@@ -135,7 +156,7 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
                 setState(() => _sending = true);
                 final error = await context
                     .read<ReviewsViewModel>()
-                    .submit(widget.appointmentId, _rating, _controller.text);
+                    .submit(widget.appointmentId, _rating, _controller.text, photo: _photo);
                 if (!context.mounted) return;
                 setState(() => _sending = false);
                 ScaffoldMessenger.of(context).showSnackBar(

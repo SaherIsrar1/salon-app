@@ -9,6 +9,7 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/bottom_action_bar.dart';
 import '../../../core/widgets/round_icon_button.dart';
 import '../../appointments/viewmodels/appointments_view_model.dart';
+import '../../auth/viewmodels/auth_view_model.dart';
 import '../viewmodels/booking_view_model.dart';
 import '../widgets/booking_stepper.dart';
 
@@ -21,6 +22,7 @@ class BookingReviewScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final booking = context.watch<BookingViewModel>();
+    final needsPhone = context.watch<AuthViewModel>().phone.trim().isEmpty;
 
     Widget row(String label, String value, {bool bold = false}) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 5),
@@ -92,6 +94,10 @@ class BookingReviewScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (needsPhone) ...[
+                  const SizedBox(height: 16),
+                  const _PhoneCard(),
+                ],
                 const SizedBox(height: 16),
                 Container(
                   padding: const EdgeInsets.all(14),
@@ -135,7 +141,7 @@ class BookingReviewScreen extends StatelessWidget {
             child: AppButton(
               label: 'Submit request',
               loading: booking.submitting,
-              onPressed: () async {
+              onPressed: needsPhone ? null : () async {
                 final result = await booking.submit();
                 if (!context.mounted) return;
                 if (result.ok) {
@@ -149,6 +155,52 @@ class BookingReviewScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Asks for a phone number so the salon can reach the customer (Google sign-in gives none).
+class _PhoneCard extends StatefulWidget {
+  const _PhoneCard();
+
+  @override
+  State<_PhoneCard> createState() => _PhoneCardState();
+}
+
+class _PhoneCardState extends State<_PhoneCard> {
+  final _c = TextEditingController();
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    setState(() => _busy = true);
+    final err = await context.read<AuthViewModel>().setPhone(_c.text);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (err != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return AppCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('Your phone number', style: text.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 4),
+        Text('The salon needs a number to reach you about this booking.', style: text.labelSmall?.copyWith(color: AppColors.muted)),
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(child: TextField(controller: _c, keyboardType: TextInputType.phone, decoration: const InputDecoration(hintText: '03XX XXXXXXX'))),
+          const SizedBox(width: 10),
+          AppButton(label: 'Save', small: true, loading: _busy, onPressed: _save),
+        ]),
+      ]),
     );
   }
 }

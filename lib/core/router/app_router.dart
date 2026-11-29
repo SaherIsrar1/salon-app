@@ -23,6 +23,7 @@ import '../../features/owner/screens/owner_customers_screen.dart';
 import '../../features/owner/screens/owner_dashboard_screen.dart';
 import '../../features/owner/screens/owner_messages_screen.dart';
 import '../../features/owner/screens/owner_more_screen.dart';
+import '../../features/owner/screens/owner_reviews_screen.dart';
 import '../../features/owner/screens/owner_offers_screen.dart';
 import '../../features/owner/screens/owner_reports_screen.dart';
 import '../../features/owner/screens/owner_service_edit_screen.dart';
@@ -195,6 +196,7 @@ GoRouter createRouter(AuthViewModel auth) {
       ),
       GoRoute(path: '/owner/staff', builder: (_, _) => const OwnerStaffScreen()),
       GoRoute(path: '/owner/wellness', builder: (_, _) => const OwnerWellnessScreen()),
+      GoRoute(path: '/owner/reviews', builder: (_, _) => const OwnerReviewsScreen()),
       GoRoute(path: '/owner/gallery', builder: (_, _) => const OwnerGalleryScreen()),
       GoRoute(path: '/owner/blocked', builder: (_, _) => const OwnerBlockedTimeScreen()),
       GoRoute(path: '/owner/customers', builder: (_, _) => const OwnerCustomersScreen()),

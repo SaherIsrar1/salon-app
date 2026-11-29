@@ -41,6 +41,8 @@ class OwnerMoreScreen extends StatelessWidget {
                   const Divider(),
                   _Item(icon: Icons.chat_bubble_outline, label: 'Messages', badge: context.select<ChatViewModel, int>((c) => c.unreadTotal), onTap: () => context.push('/owner/messages')),
                   const Divider(),
+                  _Item(icon: Icons.star_outline, label: 'Customer reviews', onTap: () => context.push('/owner/reviews')),
+                  const Divider(),
                   _Item(icon: Icons.bar_chart, label: 'Reports', onTap: () => context.push('/owner/reports')),
                   const Divider(),
                   _Item(icon: Icons.spa_outlined, label: 'Wellness tips', onTap: () => context.push('/owner/wellness')),
