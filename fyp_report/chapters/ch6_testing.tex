@@ -17,7 +17,7 @@ Testing combined four levels \cite{sommerville2016,pressman2014}:
 \begin{tabularx}{\textwidth}{@{}l X L{3.4cm}@{}}
 \toprule
 \textbf{Test set} & \textbf{What it covers} & \textbf{Result} \\ \midrule
-\texttt{logo\_test} & The brand logo loads and renders at several sizes, is bundled as an asset, and the brand magenta equals the website colour. & Passed \\
+\texttt{logo\_test} & The brand logo loads and renders at several sizes, is bundled as an asset, and the brand colour constant matches the website. & Passed \\
 \texttt{widget\_test} & The app builds and shows the first screen. & Passed \\
 \texttt{features\_test} & Models, price and duration calculation, deal booking rules, slot and overlap logic. & Passed \\
 Total & 22 automated tests & \textbf{22 / 22 passed} \\
@@ -68,7 +68,11 @@ T20 & Push & Create a notification while the app is closed. & Push message arriv
 T21 & Navigation & Press Back on the first tab. & ``Exit?'' confirmation appears. & \\
 T22 & Help & Open Help and contact; tap Call and WhatsApp. & Dialer and WhatsApp open with the salon's numbers. & \\
 T23 & Settings & Owner blocks a holiday. & Those times no longer appear as free slots. & \\
-T24 & Security & Customer tries another customer's data through the app. & Nothing is returned (Row Level Security). & \\ \bottomrule
+T24 & Security & Customer tries another customer's data through the app. & Nothing is returned (Row Level Security). & \\
+T25 & Reminders & Confirm a booking that starts in under an hour. & A reminder notification arrives once. & \\
+T26 & Reminders & Confirm a booking for tomorrow; check after 6 PM. & An evening reminder arrives once. & \\
+T27 & Reviews & Add a photo to a review; the owner replies. & Owner sees the photo; customer sees the reply. & \\
+T28 & Auth & Sign in with Google (when configured). & A customer account opens; phone number is asked before booking. & \\ \bottomrule
 \end{longtable}
 
 \section{Usability and Performance Observations}

@@ -90,7 +90,7 @@ staff (Today, Schedule, Account). Detail screens (booking steps, chat, leave) op
 
 \section{Database Design}
 \subsection{Entity--relationship diagram}
-Figure~\ref{fig:er} shows the main entities. Every table has Row Level Security enabled (16 tables in total).
+Figure~\ref{fig:er} shows the main entities. Every table has Row Level Security enabled (17 tables in total).
 
 \begin{figure}[H]
 \centering
@@ -149,6 +149,7 @@ leave\_requests & Staff, start and end date, reason, status, owner note. \\
 messages & Chat: conversation id, sender, role, text, optional audio path and length, read time. \\
 notifications & Per-user notification: type, title, body, read flag, pushed time. \\
 device\_tokens & Firebase token of each phone and its owner (for push). \\
+appointment\_reminders & Which reminders (evening before, one hour before) were already sent for each booking. \\
 reviews & Rating and comment of a completed appointment. \\
 wellness\_tips & Category, title, text, active flag. \\
 gallery\_images & Picture path, caption, order. \\ \bottomrule
@@ -239,7 +240,7 @@ signed link.
 
 \section{User Interface Design}
 The interface was first designed in Figma: 28 screens, a brand kit page and a locked vector logo that is never
-altered. The brand colour is magenta (\texttt{\#A5196F}) with soft rose tints, the typeface is Arimo, and
+altered. The brand palette is applied consistently with soft tints, the typeface is Arimo, and
 screens follow Material Design \cite{m3} with usability heuristics \cite{nngheuristics}. Typical patterns are
 cards with rounded corners, one primary button style, bottom navigation per role, and a floating badge for
 unread messages.
